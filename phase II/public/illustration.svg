@@ -1,0 +1,29 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="400" height="400" fill="#f0fdfa" />
+
+  <!-- Person body -->
+  <circle cx="200" cy="150" r="50" fill="#ffcccb" />
+  
+  <!-- Person legs in running/jumping pose -->
+  <path d="M190 200 L170 250 L180 255 L200 210 Z" fill="#6495ED" />
+  <path d="M210 200 L230 240 L240 235 L220 195 Z" fill="#6495ED" transform="rotate(10 220 220)" />
+  
+  <!-- Arms in dynamic pose -->
+  <path d="M150 160 L120 140 L125 130 L155 150 Z" fill="#6495ED" />
+  <path d="M250 160 L280 180 L275 190 L245 170 Z" fill="#6495ED" />
+  
+  <!-- Laptop -->
+  <rect x="120" y="100" width="100" height="60" rx="5" fill="#a9a9a9" />
+  <rect x="120" y="100" width="100" height="10" fill="#4b4b4b" />
+  
+  <!-- Coffee cup -->
+  <ellipse cx="280" cy="130" rx="15" ry="10" fill="#d2691e" />
+  <rect x="270" y="130" width="20" height="30" fill="#d2691e" />
+  <path d="M285 135 Q300 130 300 145 Q285 140 285 135 Z" fill="#d2691e" />
+  
+  <!-- Motion lines -->
+  <line x1="50" y1="300" x2="100" y2="280" stroke="#ccc" stroke-width="2" />
+  <line x1="60" y1="320" x2="110" y2="300" stroke="#ccc" stroke-width="2" />
+  <line x1="70" y1="340" x2="120" y2="320" stroke="#ccc" stroke-width="2" />
+</svg>

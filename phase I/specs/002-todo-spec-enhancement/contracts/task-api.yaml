@@ -1,0 +1,138 @@
+# API Contracts: Enhanced Task Model
+
+## Overview
+
+This document specifies the API contracts for the enhanced Task model with auto-generated IDs, creation timestamps, and default completion status.
+
+## Task Creation Endpoint
+
+### POST /tasks
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "id": "integer (auto-generated unique ID)",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean (default: false)",
+  "created_at": "datetime (ISO 8601 format, auto-set to current time)"
+}
+```
+
+**Example Request**:
+```json
+{
+  "title": "New Task",
+  "description": "This is a new task"
+}
+```
+
+**Example Response**:
+```json
+{
+  "id": 1,
+  "title": "New Task",
+  "description": "This is a new task",
+  "completed": false,
+  "created_at": "2025-01-04T10:30:00.123456"
+}
+```
+
+## Get Task Endpoint
+
+### GET /tasks/{id}
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format)"
+}
+```
+
+## Update Task Endpoint
+
+### PUT /tasks/{id}
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)",
+  "completed": "boolean (optional, default: false)"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format, unchanged)"
+}
+```
+
+## Mark Task Complete Endpoint
+
+### PATCH /tasks/{id}/complete
+
+**Request**: Empty body
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": true,
+  "created_at": "datetime (ISO 8601 format)"
+}
+```
+
+## Mark Task Incomplete Endpoint
+
+### PATCH /tasks/{id}/incomplete
+
+**Request**: Empty body
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": false,
+  "created_at": "datetime (ISO 8601 format)"
+}
+```
+
+## List Tasks Endpoint
+
+### GET /tasks
+
+**Response** (200 OK):
+```json
+[
+  {
+    "id": "integer",
+    "title": "string",
+    "description": "string",
+    "completed": "boolean",
+    "created_at": "datetime (ISO 8601 format)"
+  },
+  ...
+]
+```

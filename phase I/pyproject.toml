@@ -1,0 +1,28 @@
+[project]
+name = "todo-app"
+version = "0.1.0"
+description = "A console-based todo application with enhanced task management features"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pytest>=7.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.24.0",
+    "pydantic>=2.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+todo-app = "todo_app.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

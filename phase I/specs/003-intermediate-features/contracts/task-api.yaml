@@ -1,0 +1,166 @@
+# API Contracts: Intermediate Features
+
+## Overview
+
+This document specifies the API contracts for the intermediate features: priorities & tags, search & filter, and sort tasks.
+
+## Task Creation with Priority and Tags Endpoint
+
+### POST /tasks
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)",
+  "priority": "string (optional, default: 'medium', values: 'high', 'medium', 'low')",
+  "tags": "array of strings (optional, default: [])"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "id": "integer (auto-generated unique ID)",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean (default: false)",
+  "created_at": "datetime (ISO 8601 format, auto-set to current time)",
+  "priority": "string (high, medium, low)",
+  "tags": "array of strings",
+  "due_date": "datetime or null (ISO 8601 format, optional)"
+}
+```
+
+**Example Request**:
+```json
+{
+  "title": "New Task",
+  "description": "This is a new task",
+  "priority": "high",
+  "tags": ["work", "urgent"]
+}
+```
+
+**Example Response**:
+```json
+{
+  "id": 1,
+  "title": "New Task",
+  "description": "This is a new task",
+  "completed": false,
+  "created_at": "2025-01-04T10:30:00.123456",
+  "priority": "high",
+  "tags": ["work", "urgent"],
+  "due_date": null
+}
+```
+
+## Update Task with Priority and Tags Endpoint
+
+### PUT /tasks/{id}
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)",
+  "priority": "string (optional, values: 'high', 'medium', 'low')",
+  "tags": "array of strings (optional)",
+  "completed": "boolean (optional)"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```
+
+## Search & Filter Tasks Endpoint
+
+### GET /tasks/search
+
+**Query Parameters**:
+- `q`: Search query string (optional)
+- `status`: Filter by completion status (optional, values: "completed", "incomplete")
+- `priority`: Filter by priority (optional, values: "high", "medium", "low")
+- `tag`: Filter by tag (optional)
+
+**Response** (200 OK):
+```json
+[
+  {
+    "id": "integer",
+    "title": "string",
+    "description": "string",
+    "completed": "boolean",
+    "created_at": "datetime (ISO 8601 format)",
+    "priority": "string",
+    "tags": "array of strings",
+    "due_date": "datetime or null"
+  },
+  ...
+]
+```
+
+**Example Request**:
+```
+GET /tasks/search?q=meeting&priority=high&tag=work
+```
+
+## Sort Tasks Endpoint
+
+### GET /tasks?sort={field}&order={direction}
+
+**Query Parameters**:
+- `sort`: Field to sort by (optional, values: "priority", "title", "created_at", default: "created_at")
+- `order`: Sort direction (optional, values: "asc", "desc", default: "desc")
+
+**Response** (200 OK):
+```json
+[
+  {
+    "id": "integer",
+    "title": "string",
+    "description": "string",
+    "completed": "boolean",
+    "created_at": "datetime (ISO 8601 format)",
+    "priority": "string",
+    "tags": "array of strings",
+    "due_date": "datetime or null"
+  },
+  ...
+]
+```
+
+**Example Request**:
+```
+GET /tasks?sort=priority&order=desc
+```
+
+## Get Task Endpoint
+
+### GET /tasks/{id}
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```

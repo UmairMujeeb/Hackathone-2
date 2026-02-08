@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - Pyodide Web Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #console {
+            width: 100%;
+            height: 400px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 10px;
+            overflow-y: auto;
+            background-color: #000;
+            color: #00ff00;
+            font-family: monospace;
+        }
+        #input-container {
+            display: flex;
+            gap: 10px;
+        }
+        #command-input {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .status {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Todo App - Pyodide Web Demo</h1>
+        <div class="status" id="status">Loading Pyodide...</div>
+        <div id="console"></div>
+        <div id="input-container">
+            <input type="text" id="command-input" placeholder="Enter command..." disabled>
+            <button id="submit-btn" disabled>Submit</button>
+            <button id="clear-btn">Clear</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <script>
+        // Initialize Pyodide
+        async function main() {
+            // Load Pyodide
+            let pyodide = await loadPyodide();
+            
+            // Mount the current directory
+            pyodide.FS.mkdir('/todo_app');
+            pyodide.FS.mount(pyodide.FS.filesystems.MEMFS, {root: '.'}, '/todo_app');
+            
+            // Add src directory to Python path
+            pyodide.runPython(`
+                import sys
+                import io
+                import contextlib
+                sys.path.insert(0, '/todo_app/src')
+            `);
+            
+            // Write the Python code to a file in the virtual filesystem
+            pyodide.runPython(`
+                # Write the Python code to a file
+                with open('/todo_app/src/todo_app_web.py', 'w') as f:
+                    f.write('''
+import sys
+import os
+from io import StringIO
+from contextlib import redirect_stdout, redirect_stderr
+
+# Add the src directory to the Python path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ''))
+
+from todo_app.main import CLIInterface
+from todo_app.services.task_service import TaskService
+
+class WebCLIInterface:
+    def __init__(self):
+        self.task_service = TaskService()
+        self.cli = CLIInterface(self.task_service)
+        self.output_buffer = StringIO()
+        
+    def run_command(self, command):
+        # Map command numbers to methods
+        command_map = {
+            "1": self.add_task,
+            "2": self.list_tasks,
+            "3": self.update_task,
+            "4": self.delete_task,
+            "5": self.mark_task_complete,
+            "6": self.mark_task_incomplete,
+            "7": self.search_tasks,
+            "8": self.filter_tasks,
+            "9": self.sort_tasks,
+            "10": self.exit_app
+        }
+        
+        if command in command_map:
+            with redirect_stdout(self.output_buffer), redirect_stderr(self.output_buffer):
+                try:
+                    command_map[command]()
+                except Exception as e:
+                    print(f"Error: {e}")
+        else:
+            print("Invalid choice! Please try again.")
+        
+        output = self.output_buffer.getvalue()
+        self.output_buffer = StringIO()  # Clear the buffer
+        return output
+    
+    def add_task(self):
+        # For web interface, we'll need to handle input differently
+        print("Add Task functionality would go here")
+        
+    def list_tasks(self):
+        self.cli.list_tasks()
+        
+    def update_task(self):
+        print("Update Task functionality would go here")
+        
+    def delete_task(self):
+        print("Delete Task functionality would go here")
+        
+    def mark_task_complete(self):
+        print("Mark Task Complete functionality would go here")
+        
+    def mark_task_incomplete(self):
+        print("Mark Task Incomplete functionality would go here")
+        
+    def search_tasks(self):
+        print("Search Tasks functionality would go here")
+        
+    def filter_tasks(self):
+        print("Filter Tasks functionality would go here")
+        
+    def sort_tasks(self):
+        print("Sort Tasks functionality would go here")
+        
+    def exit_app(self):
+        print("Goodbye!")
+        
+    def run_interactive_menu(self):
+        output = "Welcome to the Todo App!\\n"
+        output += self.cli.display_menu()
+        return output
+
+# Create a global instance
+web_cli = WebCLIInterface()
+                    ''')
+            `);
+            
+            // Update status
+            document.getElementById('status').textContent = 'Pyodide loaded, application ready!';
+            
+            // Enable input
+            const commandInput = document.getElementById('command-input');
+            const submitBtn = document.getElementById('submit-btn');
+            commandInput.disabled = false;
+            submitBtn.disabled = false;
+            
+            // Add event listeners
+            submitBtn.addEventListener('click', executeCommand);
+            commandInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    executeCommand();
+                }
+            });
+            
+            document.getElementById('clear-btn').addEventListener('click', function() {
+                document.getElementById('console').innerHTML = '';
+            });
+            
+            // Initial welcome message
+            appendToConsole('Welcome to the Todo App Web Demo!\\n');
+            appendToConsole('Loading application...\\n');
+            
+            // Run the interactive menu
+            try {
+                const result = pyodide.runPython(`
+                    from todo_app_web import web_cli
+                    web_cli.run_interactive_menu()
+                `);
+                appendToConsole(result);
+            } catch (error) {
+                appendToConsole('Error: ' + error.message + '\\n');
+            }
+        }
+        
+        function executeCommand() {
+            const commandInput = document.getElementById('command-input');
+            const command = commandInput.value.trim();
+            
+            if (!command) return;
+            
+            // Add user input to console
+            appendToConsole('> ' + command + '\\n');
+            commandInput.value = '';
+            
+            // Execute the command in Pyodide
+            pyodide.runPython(`
+                from todo_app_web import web_cli
+                result = web_cli.run_command('${command}')
+                result
+            `);
+            
+            // Get the result and append to console
+            const result = pyodide.globals.get('result');
+            if (result) {
+                appendToConsole(result);
+            }
+        }
+        
+        function appendToConsole(text) {
+            const consoleDiv = document.getElementById('console');
+            consoleDiv.innerHTML += text.replace(/\n/g, '<br>');
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        // Start the application
+        main();
+    </script>
+</body>
+</html>

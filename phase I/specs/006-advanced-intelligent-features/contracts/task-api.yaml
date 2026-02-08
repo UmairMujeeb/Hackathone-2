@@ -1,0 +1,188 @@
+# Task API Contract with Advanced Features
+
+## Overview
+API contract for the Todo application with advanced intelligent features (recurring tasks and due date reminders).
+
+## Data Models
+
+### TaskRequest
+```yaml
+type: object
+properties:
+  title:
+    type: string
+    description: Task title
+    example: "Buy groceries"
+  description:
+    type: string
+    description: Task description
+    example: "Milk, bread, eggs"
+  priority:
+    type: string
+    enum: ["high", "medium", "low"]
+    default: "medium"
+    example: "high"
+  tags:
+    type: array
+    items:
+      type: string
+    example: ["shopping", "urgent"]
+  completed:
+    type: boolean
+    default: false
+  due_date:
+    type: string
+    format: date-time
+    description: Due date for the task in ISO 8601 format
+    example: "2025-12-31T09:00:00Z"
+  recurrence_rule:
+    type: string
+    description: Recurrence pattern in RRULE-like format
+    example: "RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+  reminders:
+    type: array
+    items:
+      type: object
+      properties:
+        offset_minutes:
+          type: integer
+          description: Minutes before due date to trigger reminder
+          example: 30
+        triggered:
+          type: boolean
+          description: Whether reminder has been triggered
+          default: false
+```
+
+### TaskResponse
+```yaml
+type: object
+properties:
+  id:
+    type: integer
+    description: Unique task identifier
+    example: 1
+  title:
+    type: string
+    description: Task title
+    example: "Buy groceries"
+  description:
+    type: string
+    description: Task description
+    example: "Milk, bread, eggs"
+  completed:
+    type: boolean
+    description: Completion status
+    example: false
+  created_at:
+    type: string
+    format: date-time
+    description: Creation timestamp in ISO 8601 format
+    example: "2025-01-04T10:00:00Z"
+  priority:
+    type: string
+    enum: ["high", "medium", "low"]
+    example: "high"
+  tags:
+    type: array
+    items:
+      type: string
+    example: ["shopping", "urgent"]
+  due_date:
+    type: string
+    format: date-time
+    description: Due date for the task in ISO 8601 format
+    example: "2025-12-31T09:00:00Z"
+  recurrence_rule:
+    type: string
+    description: Recurrence pattern in RRULE-like format
+    example: "RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
+  reminders:
+    type: array
+    items:
+      type: object
+      properties:
+        offset_minutes:
+          type: integer
+          description: Minutes before due date to trigger reminder
+          example: 30
+        triggered:
+          type: boolean
+          description: Whether reminder has been triggered
+          example: false
+```
+
+## Endpoints
+
+### Create Task with Advanced Features
+```
+POST /tasks
+```
+
+**Description**: Create a new task with optional advanced features (due date, recurrence, reminders).
+
+**Request Body**: TaskRequest object
+
+**Response**:
+- 201 Created: TaskResponse object
+- 400 Bad Request: Invalid input parameters
+
+### Get Task
+```
+GET /tasks/{task_id}
+```
+
+**Description**: Retrieve a specific task by ID.
+
+**Path Parameters**:
+- task_id: integer (task identifier)
+
+**Response**:
+- 200 OK: TaskResponse object
+- 404 Not Found: Task not found
+
+### Update Task with Advanced Features
+```
+PUT /tasks/{task_id}
+```
+
+**Description**: Update an existing task with advanced features.
+
+**Path Parameters**:
+- task_id: integer (task identifier)
+
+**Request Body**: TaskRequest object
+
+**Response**:
+- 200 OK: TaskResponse object
+- 400 Bad Request: Invalid input parameters
+- 404 Not Found: Task not found
+
+### List Tasks with Advanced Features
+```
+GET /tasks
+```
+
+**Description**: List all tasks, with optional filtering by due date, priority, completion status, etc.
+
+**Query Parameters**:
+- due_before: string (date-time) - Filter tasks with due date before this time
+- due_after: string (date-time) - Filter tasks with due date after this time
+- has_reminder: boolean - Filter tasks that have reminders set
+- is_recurring: boolean - Filter tasks that have recurrence rules
+
+**Response**:
+- 200 OK: Array of TaskResponse objects
+
+### Check Reminders
+```
+GET /reminders/upcoming
+```
+
+**Description**: Get tasks with upcoming reminders within a specified time window.
+
+**Query Parameters**:
+- minutes_ahead: integer (default: 60) - Check for reminders within this many minutes
+
+**Response**:
+- 200 OK: Array of TaskResponse objects with upcoming reminders

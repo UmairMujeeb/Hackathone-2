@@ -1,0 +1,253 @@
+# API Contract: Enhanced Task Management with Edge Case Handling
+
+## Overview
+
+This document specifies the API contracts for the enhanced Task model with proper edge case handling: validation for invalid priority inputs, handling of empty tags, special character escaping in search, and stable sorting for equal priority values.
+
+## Task Creation Endpoint
+
+### POST /tasks
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)",
+  "priority": "string (optional, default: 'medium', values: 'high', 'medium', 'low')",
+  "tags": "array of strings (optional, default: [])"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "id": "integer (auto-generated unique ID)",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean (default: false)",
+  "created_at": "datetime (ISO 8601 format, auto-set to current time)",
+  "priority": "string (high, medium, low)",
+  "tags": "array of strings",
+  "due_date": "datetime or null (ISO 8601 format, optional)"
+}
+```
+
+**Error Response** (400 Bad Request):
+```json
+{
+  "error": "string (e.g., 'Priority must be high/medium/low')",
+  "code": "string (e.g., 'INVALID_PRIORITY')"
+}
+```
+
+**Example Request**:
+```json
+{
+  "title": "New Task",
+  "description": "This is a new task",
+  "priority": "high",
+  "tags": ["work", "urgent"]
+}
+```
+
+**Example Response**:
+```json
+{
+  "id": 1,
+  "title": "New Task",
+  "description": "This is a new task",
+  "completed": false,
+  "created_at": "2025-01-05T10:30:00.123456",
+  "priority": "high",
+  "tags": ["work", "urgent"],
+  "due_date": null
+}
+```
+
+**Example Error Response**:
+```json
+{
+  "error": "Priority must be high/medium/low",
+  "code": "INVALID_PRIORITY"
+}
+```
+
+## Get Task Endpoint
+
+### GET /tasks/{id}
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```
+
+## Update Task Endpoint
+
+### PUT /tasks/{id}
+
+**Request**:
+```json
+{
+  "title": "string (required)",
+  "description": "string (optional)",
+  "priority": "string (optional, values: 'high', 'medium', 'low')",
+  "tags": "array of strings (optional)",
+  "completed": "boolean (optional)"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": "boolean",
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```
+
+**Error Response** (400 Bad Request):
+```json
+{
+  "error": "string (e.g., 'Priority must be high/medium/low')",
+  "code": "string (e.g., 'INVALID_PRIORITY')"
+}
+```
+
+## Search Tasks Endpoint
+
+### GET /tasks/search
+
+**Query Parameters**:
+- `q`: Search query string (optional)
+- `priority`: Filter by priority (optional, values: "high", "medium", "low")
+- `status`: Filter by completion status (optional, values: "complete", "incomplete")
+- `tag`: Filter by tag (optional)
+
+**Response** (200 OK):
+```json
+{
+  "results": [
+    {
+      "id": "integer",
+      "title": "string",
+      "description": "string",
+      "completed": "boolean",
+      "created_at": "datetime (ISO 8601 format)",
+      "priority": "string",
+      "tags": "array of strings",
+      "due_date": "datetime or null"
+    }
+  ],
+  "total": "integer (total number of results)",
+  "message": "string (present only when no results found)"
+}
+```
+
+**No Results Response** (200 OK):
+```json
+{
+  "results": [],
+  "total": 0,
+  "message": "No tasks found matching your criteria"
+}
+```
+
+**Example Request**:
+```
+GET /tasks/search?q=important&priority=high
+```
+
+## Sort Tasks Endpoint
+
+### GET /tasks
+
+**Query Parameters**:
+- `sort`: Field to sort by (optional, values: "priority", "title", "created_at", default: "created_at")
+- `order`: Sort direction (optional, values: "asc", "desc", default: "desc")
+- `priority`: Filter by priority (optional, values: "high", "medium", "low")
+- `status`: Filter by completion status (optional, values: "complete", "incomplete")
+- `tag`: Filter by tag (optional)
+
+**Response** (200 OK):
+```json
+[
+  {
+    "id": "integer",
+    "title": "string",
+    "description": "string",
+    "completed": "boolean",
+    "created_at": "datetime (ISO 8601 format)",
+    "priority": "string",
+    "tags": "array of strings",
+    "due_date": "datetime or null"
+  }
+]
+```
+
+**No Results Response** (200 OK):
+```json
+{
+  "results": [],
+  "total": 0,
+  "message": "No tasks found matching your criteria"
+}
+```
+
+**Example Request**:
+```
+GET /tasks?sort=priority&order=desc
+```
+
+## Mark Task Complete Endpoint
+
+### PATCH /tasks/{id}/complete
+
+**Request**: Empty body
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": true,
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```
+
+## Mark Task Incomplete Endpoint
+
+### PATCH /tasks/{id}/incomplete
+
+**Request**: Empty body
+
+**Response** (200 OK):
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "description": "string",
+  "completed": false,
+  "created_at": "datetime (ISO 8601 format)",
+  "priority": "string",
+  "tags": "array of strings",
+  "due_date": "datetime or null"
+}
+```
